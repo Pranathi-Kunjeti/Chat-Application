@@ -1,6 +1,8 @@
 import User from '../models/User.js'
 import bcrypt from 'bcryptjs'
 import { generateToken } from '../lib/utils.js'
+import {sendWelcomeEmail} from '../emails/emailHandlers.js'
+import "dotenv/config";
 export const signup= async (req,res)=>{
     const {fullName,email,password}=req.body
     try
@@ -43,8 +45,21 @@ export const signup= async (req,res)=>{
                 fullName:newUser.fullName,
                 email:newUser.email,
                 profilePicture:newUser.profilePicture,
-            })
+            });
 
+            try
+            {
+                await sendWelcomeEmail(savedUser.email,savedUser.fullName,process.env.CLIENT_URL);
+            } 
+            catch(error)
+            {
+                console.error("Failed to send welcome email:", error);                
+            }
+
+        }
+        else
+        {
+            res.status(400).json({message:"Invalid user data"});
         }
     }
     catch(error)
@@ -52,4 +67,4 @@ export const signup= async (req,res)=>{
         console.error("Error in signup controller:",error)
         res.status(500).json({message: "Internal server error"})
     }
-}   
+};
