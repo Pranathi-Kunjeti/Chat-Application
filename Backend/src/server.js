@@ -1,3 +1,4 @@
+import path from 'path';
 import express from 'express';
 import dotenv from 'dotenv';
 import authRoutes from './routes/auth.route.js';
@@ -5,13 +6,17 @@ import messageRoutes from './routes/message.route.js';
 import connectDB from './lib/db.js';
 import cookieParser from "cookie-parser";
 import cors from "cors"
-import path from "path"
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({
+  extended: true,
+  limit: "10mb",
+}));
+
 app.use(cors({origin:process.env.CLIENT_URL,credentials:true}))
 app.use(cookieParser());
 
