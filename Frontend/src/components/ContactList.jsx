@@ -2,10 +2,12 @@ import React from 'react'
 import { useEffect } from "react";
 import { useChatStore } from "../store/useChatStore";
 import UsersLoadingSkeleton from "./UsersLoadingSkeleton";
+import { useAuthStore } from "../store/useAuthStore";
 
 const ContactList = () => {
     const { getAllContacts, allContacts, setSelectedUser, isUsersLoading } = useChatStore();
-    
+    const { onlineUsers } = useAuthStore();
+      
   useEffect(() => {
     getAllContacts();
   }, [getAllContacts]);
@@ -21,7 +23,7 @@ const ContactList = () => {
         >
           <div className="flex items-center gap-3">
             {/* TODO: MAKE IT WORK WITH SOCKET */}
-            <div className={`avatar online`}>
+            <div className={`avatar ${onlineUsers.includes(contact._id) ? "online" : "offline"}`}>
               <div className="size-12 rounded-full">
                 <img src={contact.profilePic || "/avatar.png"} />
               </div>
